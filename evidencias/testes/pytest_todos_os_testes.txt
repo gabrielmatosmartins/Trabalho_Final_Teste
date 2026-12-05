@@ -1,0 +1,76 @@
+# Data/hora: 2026-12-05 13:39:49 -0300 | Python 3.11.5 | Windows 11 Pro (i5-1135G7)
+# Comando: python -m pytest -v --junitxml=evidencias/testes/junit_pytest.xml
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\gabri\Trabalho_Final_Teste\.venv\Scripts\python.exe
+rootdir: C:\Users\gabri\Trabalho_Final_Teste
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 62 items
+
+tests/fault_injection/test_fault_injection.py::test_fi01_falha_ao_gravar_agendamento_nao_confirma_nada[disk I/O error] PASSED [  1%]
+tests/fault_injection/test_fault_injection.py::test_fi01_falha_ao_gravar_agendamento_nao_confirma_nada[database or disk is full] PASSED [  3%]
+tests/fault_injection/test_fault_injection.py::test_fi01_falha_ao_gravar_agendamento_nao_confirma_nada[database is locked] PASSED [  4%]
+tests/fault_injection/test_fault_injection.py::test_fi02_falha_na_consulta_retorna_503_sem_expor_detalhes[RF05-disponibilidade] PASSED [  6%]
+tests/fault_injection/test_fault_injection.py::test_fi02_falha_na_consulta_retorna_503_sem_expor_detalhes[RF03-listar] PASSED [  8%]
+tests/fault_injection/test_fault_injection.py::test_fi02_falha_na_consulta_retorna_503_sem_expor_detalhes[RF03-detalhar] PASSED [  9%]
+tests/fault_injection/test_fault_injection.py::test_fi03_erro_inesperado_na_verificacao_de_conflito_nao_agenda_sem_validar PASSED [ 11%]
+tests/fault_injection/test_fault_injection.py::test_fi04_falha_ao_cancelar_mantem_agendamento_ativo_e_horario_bloqueado PASSED [ 12%]
+tests/integration/test_api.py::test_rf01_lista_servicos_com_nome_descricao_preco_e_duracao PASSED [ 14%]
+tests/integration/test_api.py::test_cadastro_de_servico_e_nome_duplicado PASSED [ 16%]
+tests/integration/test_api.py::test_cadastro_de_servico_rejeita_dados_invalidos[price--1] PASSED [ 17%]
+tests/integration/test_api.py::test_cadastro_de_servico_rejeita_dados_invalidos[duration_minutes-0] PASSED [ 19%]
+tests/integration/test_api.py::test_cadastro_de_servico_rejeita_dados_invalidos[name-  ] PASSED [ 20%]
+tests/integration/test_api.py::test_rf02_agendamento_valido_e_confirmado_e_persistido PASSED [ 22%]
+tests/integration/test_api.py::test_rf02_horario_com_offset_e_convertido_para_horario_local PASSED [ 24%]
+tests/integration/test_api.py::test_rn01_nome_e_contato_sao_obrigatorios[payload_change0-client_name] PASSED [ 25%]
+tests/integration/test_api.py::test_rn01_nome_e_contato_sao_obrigatorios[payload_change1-client_name] PASSED [ 27%]
+tests/integration/test_api.py::test_rn01_nome_e_contato_sao_obrigatorios[payload_change2-client_contact] PASSED [ 29%]
+tests/integration/test_api.py::test_rn01_nome_e_contato_sao_obrigatorios[payload_change3-client_contact] PASSED [ 30%]
+tests/integration/test_api.py::test_rn01_campos_ausentes_sao_todos_informados PASSED [ 32%]
+tests/integration/test_api.py::test_rn02_servico_inexistente_nao_pode_ser_agendado PASSED [ 33%]
+tests/integration/test_api.py::test_rn03_data_passada_e_rejeitada[-1-10] PASSED [ 35%]
+tests/integration/test_api.py::test_rn03_data_passada_e_rejeitada[-30-9] PASSED [ 37%]
+tests/integration/test_api.py::test_rn08_atendimento_deve_caber_no_expediente[1-start0] PASSED [ 38%]
+tests/integration/test_api.py::test_rn08_atendimento_deve_caber_no_expediente[4-start1] PASSED [ 40%]
+tests/integration/test_api.py::test_rn08_atendimento_deve_caber_no_expediente[1-start2] PASSED [ 41%]
+tests/integration/test_api.py::test_rn04_conflito_considera_a_duracao_dos_servicos[mesmo-inicio] PASSED [ 43%]
+tests/integration/test_api.py::test_rn04_conflito_considera_a_duracao_dos_servicos[comeca-no-meio] PASSED [ 45%]
+tests/integration/test_api.py::test_rn04_conflito_considera_a_duracao_dos_servicos[termina-no-meio] PASSED [ 46%]
+tests/integration/test_api.py::test_rn04_conflito_considera_a_duracao_dos_servicos[servico-longo-invade] PASSED [ 48%]
+tests/integration/test_api.py::test_rn04_conflito_considera_a_duracao_dos_servicos[encosta-antes] PASSED [ 50%]
+tests/integration/test_api.py::test_rn04_conflito_considera_a_duracao_dos_servicos[encosta-depois] PASSED [ 51%]
+tests/integration/test_api.py::test_rn04_servico_longo_bloqueia_horarios_seguintes PASSED [ 53%]
+tests/integration/test_api.py::test_rn04_requisicoes_simultaneas_para_o_mesmo_horario_confirmam_apenas_uma PASSED [ 54%]
+tests/integration/test_api.py::test_rf03_consulta_lista_filtros_e_agendamento_especifico PASSED [ 56%]
+tests/integration/test_api.py::test_rf03_agendamento_inexistente_retorna_404 PASSED [ 58%]
+tests/integration/test_api.py::test_rf03_filtro_de_status_invalido_e_rejeitado PASSED [ 59%]
+tests/integration/test_api.py::test_rf04_cancelamento_atualiza_status_e_persiste PASSED [ 61%]
+tests/integration/test_api.py::test_rn05_nao_cancela_agendamento_ja_cancelado PASSED [ 62%]
+tests/integration/test_api.py::test_rn05_nao_cancela_agendamento_inexistente PASSED [ 64%]
+tests/integration/test_api.py::test_rn06_cancelamento_libera_o_horario PASSED [ 66%]
+tests/integration/test_api.py::test_rf05_disponibilidade_considera_duracao_e_agendamentos_ativos PASSED [ 67%]
+tests/integration/test_api.py::test_rf05_dia_passado_nao_tem_horarios_disponiveis PASSED [ 69%]
+tests/integration/test_api.py::test_rf05_parametros_invalidos[params0-SERVICE_NOT_FOUND] PASSED [ 70%]
+tests/integration/test_api.py::test_rf05_parametros_invalidos[params1-VALIDATION_ERROR] PASSED [ 72%]
+tests/integration/test_api.py::test_rf05_parametros_invalidos[params2-VALIDATION_ERROR] PASSED [ 74%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a0-b0-True] PASSED [ 75%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a1-b1-True] PASSED [ 77%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a2-b2-True] PASSED [ 79%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a3-b3-True] PASSED [ 80%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a4-b4-False] PASSED [ 82%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a5-b5-False] PASSED [ 83%]
+tests/unit/test_business_rules.py::test_overlaps_considera_intervalo_completo[a6-b6-False] PASSED [ 85%]
+tests/unit/test_business_rules.py::test_within_business_hours[start0-end0-True] PASSED [ 87%]
+tests/unit/test_business_rules.py::test_within_business_hours[start1-end1-True] PASSED [ 88%]
+tests/unit/test_business_rules.py::test_within_business_hours[start2-end2-False] PASSED [ 90%]
+tests/unit/test_business_rules.py::test_within_business_hours[start3-end3-False] PASSED [ 91%]
+tests/unit/test_business_rules.py::test_within_business_hours[start4-end4-False] PASSED [ 93%]
+tests/unit/test_business_rules.py::test_free_slots_exclui_horarios_que_sobrepoem_considerando_a_duracao PASSED [ 95%]
+tests/unit/test_business_rules.py::test_free_slots_servico_precisa_caber_inteiro_no_expediente PASSED [ 96%]
+tests/unit/test_business_rules.py::test_free_slots_ignora_horarios_que_ja_passaram PASSED [ 98%]
+tests/unit/test_business_rules.py::test_to_local_converte_offset_para_o_fuso_do_estabelecimento PASSED [100%]
+
+- generated xml file: C:\Users\gabri\Trabalho_Final_Teste\evidencias\testes\junit_pytest.xml -
+============================= 62 passed in 4.29s ==============================
