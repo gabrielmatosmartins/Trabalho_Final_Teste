@@ -1,0 +1,16 @@
+<testsuite name="features.servicos.Consultar serviços disponíveis (RF01)" tests="1" errors="0" failures="0" skipped="0" time="0.015518" timestamp="2026-12-05T13:40:01.515681" hostname="DESKTOP-NLGGGVM"><testcase classname="features.servicos.Consultar serviços disponíveis (RF01)" name="Listar o catálogo com nome, descrição, preço e duração" status="passed" time="0.015518"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @sucesso @RF01
+  Cenário: Listar o catálogo com nome, descrição, preço e duração
+    Dado que o catálogo possui os serviços iniciais cadastrados ... passed in 0.008s
+    Quando o cliente consulta os serviços disponíveis ... passed in 0.007s
+    Então o sistema responde com o status 200 ... passed in 0.001s
+    E cada serviço apresenta nome, descrição, preço e duração ... passed in 0.000s
+    E o serviço "Massagem relaxante" custa 120.00 reais e dura 60 minutos ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>

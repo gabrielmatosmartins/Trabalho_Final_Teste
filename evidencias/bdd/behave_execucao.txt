@@ -1,0 +1,117 @@
+# Data/hora: 2026-12-05 13:39:58 -0300 | Python 3.11.5 | Windows 11 Pro (i5-1135G7)
+# Comando: python -m behave --no-color --junit --junit-directory evidencias/bdd/junit
+
+USING RUNNER: behave.runner:Runner
+Funcionalidade: Realizar e consultar agendamentos (RF02, RF03, RF05) # tests/bdd/features/agendamento.feature:2
+  Como cliente do AgendaFácil
+  Quero agendar um serviço em um horário livre
+  Para ser atendido sem conflito com outros clientes
+  Funcionalidade: Realizar e consultar agendamentos (RF02, RF03, RF05)  # tests/bdd/features/agendamento.feature:2
+
+  @sucesso @RF02 @RF05
+  Cenário: Agendamento realizado com sucesso                                                                  # tests/bdd/features/agendamento.feature:11
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos                                  # tests/bdd/steps/agendafacil_steps.py:70
+    Dado que o horário de amanhã às 10:00 está disponível para o serviço "Massagem relaxante"                 # tests/bdd/steps/agendafacil_steps.py:77
+    Quando o cliente "Ana Souza" com contato "ana@email.com" agenda "Massagem relaxante" para amanhã às 10:00 # tests/bdd/steps/agendafacil_steps.py:102
+    Então o sistema responde com o status 201                                                                 # tests/bdd/steps/agendafacil_steps.py:128
+    E o agendamento é confirmado com status "active" das 10:00 às 11:00                                       # tests/bdd/steps/agendafacil_steps.py:159
+    E o agendamento está gravado no banco de dados como "active"                                              # tests/bdd/steps/agendafacil_steps.py:167
+    E o horário de amanhã às 10:00 deixa de aparecer como disponível para "Massagem relaxante"                # tests/bdd/steps/agendafacil_steps.py:181
+
+  @regra_de_negocio @falha @RN04
+  Cenário: Impedir agendamento conflitante considerando a duração do serviço                                  # tests/bdd/features/agendamento.feature:20
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos                                  # tests/bdd/steps/agendafacil_steps.py:70
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 14:00                         # tests/bdd/steps/agendafacil_steps.py:82
+    Quando o cliente "Bruno Lima" com contato "(11) 97777-6666" agenda "Corte de cabelo" para amanhã às 14:30 # tests/bdd/steps/agendafacil_steps.py:102
+    Então o sistema responde com o status 409                                                                 # tests/bdd/steps/agendafacil_steps.py:128
+    E a mensagem informa que o horário está indisponível                                                      # tests/bdd/steps/agendafacil_steps.py:138
+    E existe apenas 1 agendamento ativo no banco de dados                                                     # tests/bdd/steps/agendafacil_steps.py:197
+
+  @regra_de_negocio @falha @RN03
+  Cenário: Impedir agendamento em data passada                                                                  # tests/bdd/features/agendamento.feature:28
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos                                    # tests/bdd/steps/agendafacil_steps.py:70
+    Quando o cliente "Carla Dias" com contato "carla@email.com" agenda "Massagem relaxante" para ontem às 10:00 # tests/bdd/steps/agendafacil_steps.py:102
+    Então o sistema responde com o status 422                                                                   # tests/bdd/steps/agendafacil_steps.py:128
+    E o código de erro é "PAST_DATE"                                                                            # tests/bdd/steps/agendafacil_steps.py:133
+    E nenhum agendamento é gravado no banco de dados                                                            # tests/bdd/steps/agendafacil_steps.py:202
+
+  @regra_de_negocio @falha @RN01 @RN02
+  Esquema do Cenário: Rejeitar agendamento sem dados obrigatórios ou com serviço inexistente -- @1.1            # tests/bdd/features/agendamento.feature:43
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos                                    # tests/bdd/steps/agendafacil_steps.py:70
+    Quando o cliente envia um agendamento com nome "", contato "ana@email.com" e serviço 1 para amanhã às 09:00 # tests/bdd/steps/agendafacil_steps.py:107
+    Então o sistema responde com o status 422                                                                   # tests/bdd/steps/agendafacil_steps.py:128
+    E o código de erro é "VALIDATION_ERROR"                                                                     # tests/bdd/steps/agendafacil_steps.py:133
+    E nenhum agendamento é gravado no banco de dados                                                            # tests/bdd/steps/agendafacil_steps.py:202
+
+  @regra_de_negocio @falha @RN01 @RN02
+  Esquema do Cenário: Rejeitar agendamento sem dados obrigatórios ou com serviço inexistente -- @1.2        # tests/bdd/features/agendamento.feature:44
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos                                # tests/bdd/steps/agendafacil_steps.py:70
+    Quando o cliente envia um agendamento com nome "Ana Souza", contato "" e serviço 1 para amanhã às 09:00 # tests/bdd/steps/agendafacil_steps.py:107
+    Então o sistema responde com o status 422                                                               # tests/bdd/steps/agendafacil_steps.py:128
+    E o código de erro é "VALIDATION_ERROR"                                                                 # tests/bdd/steps/agendafacil_steps.py:133
+    E nenhum agendamento é gravado no banco de dados                                                        # tests/bdd/steps/agendafacil_steps.py:202
+
+  @regra_de_negocio @falha @RN01 @RN02
+  Esquema do Cenário: Rejeitar agendamento sem dados obrigatórios ou com serviço inexistente -- @1.3                       # tests/bdd/features/agendamento.feature:45
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos                                               # tests/bdd/steps/agendafacil_steps.py:70
+    Quando o cliente envia um agendamento com nome "Ana Souza", contato "ana@email.com" e serviço 999 para amanhã às 09:00 # tests/bdd/steps/agendafacil_steps.py:107
+    Então o sistema responde com o status 422                                                                              # tests/bdd/steps/agendafacil_steps.py:128
+    E o código de erro é "SERVICE_NOT_FOUND"                                                                               # tests/bdd/steps/agendafacil_steps.py:133
+    E nenhum agendamento é gravado no banco de dados                                                                       # tests/bdd/steps/agendafacil_steps.py:202
+
+  @sucesso @RF03
+  Cenário: Consultar um agendamento específico e a lista de agendamentos           # tests/bdd/features/agendamento.feature:48
+    Dado que existe o serviço "Massagem relaxante" com duração de 60 minutos       # tests/bdd/steps/agendafacil_steps.py:70
+    Dado que existe um agendamento ativo de "Corte de cabelo" para amanhã às 11:00 # tests/bdd/steps/agendafacil_steps.py:82
+    Quando o cliente consulta esse agendamento pelo identificador                  # tests/bdd/steps/agendafacil_steps.py:112
+    Então o sistema responde com o status 200                                      # tests/bdd/steps/agendafacil_steps.py:128
+    E os dados retornados correspondem ao agendamento gravado                      # tests/bdd/steps/agendafacil_steps.py:207
+    E o agendamento aparece na lista de agendamentos com status "active"           # tests/bdd/steps/agendafacil_steps.py:218
+
+Funcionalidade: Cancelar agendamento (RF04) # tests/bdd/features/cancelamento.feature:2
+  Como cliente do AgendaFácil
+  Quero cancelar um agendamento
+  Para liberar o horário quando não puder comparecer
+  Funcionalidade: Cancelar agendamento (RF04)  # tests/bdd/features/cancelamento.feature:2
+
+  @sucesso @regra_de_negocio @RN06
+  Cenário: Cancelamento atualiza o status e libera o horário                                  # tests/bdd/features/cancelamento.feature:11
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 09:00         # tests/bdd/steps/agendafacil_steps.py:82
+    Quando o cliente solicita o cancelamento desse agendamento                                # tests/bdd/steps/agendafacil_steps.py:117
+    Então o sistema responde com o status 200                                                 # tests/bdd/steps/agendafacil_steps.py:128
+    E o agendamento passa a ter o status "canceled"                                           # tests/bdd/steps/agendafacil_steps.py:175
+    E o agendamento está gravado no banco de dados como "canceled"                            # tests/bdd/steps/agendafacil_steps.py:167
+    E o horário de amanhã às 09:00 volta a aparecer como disponível para "Massagem relaxante" # tests/bdd/steps/agendafacil_steps.py:186
+    E outro cliente consegue agendar "Massagem relaxante" para amanhã às 09:00                # tests/bdd/steps/agendafacil_steps.py:191
+
+  @falha @regra_de_negocio @RN05
+  Cenário: Impedir o cancelamento de um agendamento já cancelado                      # tests/bdd/features/cancelamento.feature:20
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 09:00 # tests/bdd/steps/agendafacil_steps.py:82
+    Dado que esse agendamento já foi cancelado                                        # tests/bdd/steps/agendafacil_steps.py:90
+    Quando o cliente solicita o cancelamento desse agendamento                        # tests/bdd/steps/agendafacil_steps.py:117
+    Então o sistema responde com o status 409                                         # tests/bdd/steps/agendafacil_steps.py:128
+    E o código de erro é "ALREADY_CANCELED"                                           # tests/bdd/steps/agendafacil_steps.py:133
+
+  @falha @RN05
+  Cenário: Impedir o cancelamento de um agendamento inexistente                       # tests/bdd/features/cancelamento.feature:27
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 09:00 # tests/bdd/steps/agendafacil_steps.py:82
+    Quando o cliente solicita o cancelamento do agendamento 9999                      # tests/bdd/steps/agendafacil_steps.py:122
+    Então o sistema responde com o status 404                                         # tests/bdd/steps/agendafacil_steps.py:128
+    E o código de erro é "APPOINTMENT_NOT_FOUND"                                      # tests/bdd/steps/agendafacil_steps.py:133
+
+Funcionalidade: Consultar serviços disponíveis (RF01) # tests/bdd/features/servicos.feature:2
+  Como cliente do AgendaFácil
+  Quero conhecer os serviços oferecidos
+  Para escolher o que desejo agendar
+  @sucesso @RF01
+  Cenário: Listar o catálogo com nome, descrição, preço e duração         # tests/bdd/features/servicos.feature:8
+    Dado que o catálogo possui os serviços iniciais cadastrados           # tests/bdd/steps/agendafacil_steps.py:65
+    Quando o cliente consulta os serviços disponíveis                     # tests/bdd/steps/agendafacil_steps.py:97
+    Então o sistema responde com o status 200                             # tests/bdd/steps/agendafacil_steps.py:128
+    E cada serviço apresenta nome, descrição, preço e duração             # tests/bdd/steps/agendafacil_steps.py:145
+    E o serviço "Massagem relaxante" custa 120.00 reais e dura 60 minutos # tests/bdd/steps/agendafacil_steps.py:153
+
+3 features passed, 0 failed, 0 skipped
+11 scenarios passed, 0 failed, 0 skipped
+60 steps passed, 0 failed, 0 skipped
+Took 0min 0.481s

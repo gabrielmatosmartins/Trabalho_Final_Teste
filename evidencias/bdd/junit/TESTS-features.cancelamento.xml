@@ -1,0 +1,47 @@
+<testsuite name="features.cancelamento.Cancelar agendamento (RF04)" tests="3" errors="0" failures="0" skipped="0" time="0.147537" timestamp="2026-12-05T13:40:01.467712" hostname="DESKTOP-NLGGGVM"><testcase classname="features.cancelamento.Cancelar agendamento (RF04)" name="Cancelamento atualiza o status e libera o horário" status="passed" time="0.077302"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @sucesso @regra_de_negocio @RN06
+  Cenário: Cancelamento atualiza o status e libera o horário
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 09:00 ... passed in 0.025s
+    Quando o cliente solicita o cancelamento desse agendamento ... passed in 0.014s
+    Então o sistema responde com o status 200 ... passed in 0.000s
+    E o agendamento passa a ter o status "canceled" ... passed in 0.000s
+    E o agendamento está gravado no banco de dados como "canceled" ... passed in 0.001s
+    E o horário de amanhã às 09:00 volta a aparecer como disponível para "Massagem relaxante" ... passed in 0.016s
+    E outro cliente consegue agendar "Massagem relaxante" para amanhã às 09:00 ... passed in 0.021s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="features.cancelamento.Cancelar agendamento (RF04)" name="Impedir o cancelamento de um agendamento já cancelado" status="passed" time="0.043789"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @falha @regra_de_negocio @RN05
+  Cenário: Impedir o cancelamento de um agendamento já cancelado
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 09:00 ... passed in 0.023s
+    Dado que esse agendamento já foi cancelado ... passed in 0.013s
+    Quando o cliente solicita o cancelamento desse agendamento ... passed in 0.008s
+    Então o sistema responde com o status 409 ... passed in 0.000s
+    E o código de erro é "ALREADY_CANCELED" ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase><testcase classname="features.cancelamento.Cancelar agendamento (RF04)" name="Impedir o cancelamento de um agendamento inexistente" status="passed" time="0.026445"><system-out>
+<![CDATA[
+@scenario.begin
+
+  @falha @RN05
+  Cenário: Impedir o cancelamento de um agendamento inexistente
+    Dado que existe um agendamento ativo de "Massagem relaxante" para amanhã às 09:00 ... passed in 0.020s
+    Quando o cliente solicita o cancelamento do agendamento 9999 ... passed in 0.006s
+    Então o sistema responde com o status 404 ... passed in 0.000s
+    E o código de erro é "APPOINTMENT_NOT_FOUND" ... passed in 0.000s
+
+@scenario.end
+--------------------------------------------------------------------------------
+]]>
+</system-out></testcase></testsuite>
