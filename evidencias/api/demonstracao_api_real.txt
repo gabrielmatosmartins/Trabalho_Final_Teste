@@ -1,0 +1,67 @@
+# Demonstração da API real (uvicorn em http://127.0.0.1:8000, banco SQLite ./agendafacil.db criado do zero)
+# Data/hora: 2026-12-05 13:26:22 -0300 | amanhã = 2026-12-06 | ontem = 2026-12-04
+
+## RF01 – Consultar serviços
+$ curl http://127.0.0.1:8000/services
+[{"id":1,"name":"Corte de cabelo","description":"Corte masculino ou feminino com finalização.","price":50.0,"duration_minutes":30},{"id":2,"name":"Barba","description":"Aparo e modelagem de barba com toalha quente.","price":35.0,"duration_minutes":30},{"id":3,"name":"Manicure","description":"Cutilagem e esmaltação das mãos.","price":40.0,"duration_minutes":45},{"id":4,"name":"Massagem relaxante","description":"Sessão de massagem corporal relaxante.","price":120.0,"duration_minutes":60},{"id":5,"name":"Coloração","description":"Coloração completa dos cabelos.","price":150.0,"duration_minutes":90}]
+-> HTTP 200
+
+## RF02 – Agendar Massagem relaxante (60 min) amanhã às 14:00
+$ curl -X POST http://127.0.0.1:8000/appointments -H Content-Type: application/json -d {"client_name":"Ana Souza","client_contact":"ana@email.com","service_id":4,"start_at":"2026-12-06T14:00:00"}
+{"id":1,"client_name":"Ana Souza","client_contact":"ana@email.com","service_id":4,"start_at":"2026-12-06T14:00:00","end_at":"2026-12-06T15:00:00","status":"active","created_at":"2026-12-05T13:26:24.855728","canceled_at":null}
+-> HTTP 201
+
+## RN04 – Corte de cabelo amanhã às 14:30 (conflita com 14:00–15:00)
+$ curl -X POST http://127.0.0.1:8000/appointments -H Content-Type: application/json -d {"client_name":"Bruno Lima","client_contact":"(11) 97777-6666","service_id":1,"start_at":"2026-12-06T14:30:00"}
+{"code":"SLOT_UNAVAILABLE","detail":"Horário indisponível: conflita com outro agendamento ativo."}
+-> HTTP 409
+
+## RN03 – Agendamento para ontem
+$ curl -X POST http://127.0.0.1:8000/appointments -H Content-Type: application/json -d {"client_name":"Carla Dias","client_contact":"carla@email.com","service_id":1,"start_at":"2026-12-04T10:00:00"}
+{"code":"PAST_DATE","detail":"Não é permitido agendar para uma data/horário que já passou."}
+-> HTTP 422
+
+## RN01 – Sem nome e sem contato
+$ curl -X POST http://127.0.0.1:8000/appointments -H Content-Type: application/json -d {"client_name":"  ","service_id":1,"start_at":"2026-12-06T10:00:00"}
+{"code":"VALIDATION_ERROR","detail":"Dados inválidos na requisição.","errors":[{"field":"client_name","message":"String should have at least 1 character"},{"field":"client_contact","message":"Field required"}]}
+-> HTTP 422
+
+## RN02 – Serviço inexistente
+$ curl -X POST http://127.0.0.1:8000/appointments -H Content-Type: application/json -d {"client_name":"Davi","client_contact":"davi@email.com","service_id":999,"start_at":"2026-12-06T10:00:00"}
+{"code":"SERVICE_NOT_FOUND","detail":"Serviço 999 não encontrado: só é possível agendar serviços cadastrados."}
+-> HTTP 422
+
+## RF05 – Disponibilidade de Corte de cabelo amanhã (14:00 e 14:30 ocupados)
+$ curl http://127.0.0.1:8000/appointments/availability?service_id=1&date=2026-12-06
+{"service_id":1,"date":"2026-12-06","duration_minutes":30,"available_slots":[{"start_at":"2026-12-06T08:00:00","end_at":"2026-12-06T08:30:00"},{"start_at":"2026-12-06T08:30:00","end_at":"2026-12-06T09:00:00"},{"start_at":"2026-12-06T09:00:00","end_at":"2026-12-06T09:30:00"},{"start_at":"2026-12-06T09:30:00","end_at":"2026-12-06T10:00:00"},{"start_at":"2026-12-06T10:00:00","end_at":"2026-12-06T10:30:00"},{"start_at":"2026-12-06T10:30:00","end_at":"2026-12-06T11:00:00"},{"start_at":"2026-12-06T11:00:00","end_at":"2026-12-06T11:30:00"},{"start_at":"2026-12-06T11:30:00","end_at":"2026-12-06T12:00:00"},{"start_at":"2026-12-06T12:00:00","end_at":"2026-12-06T12:30:00"},{"start_at":"2026-12-06T12:30:00","end_at":"2026-12-06T13:00:00"},{"start_at":"2026-12-06T13:00:00","end_at":"2026-12-06T13:30:00"},{"start_at":"2026-12-06T13:30:00","end_at":"2026-12-06T14:00:00"},{"start_at":"2026-12-06T15:00:00","end_at":"2026-12-06T15:30:00"},{"start_at":"2026-12-06T15:30:00","end_at":"2026-12-06T16:00:00"},{"start_at":"2026-12-06T16:00:00","end_at":"2026-12-06T16:30:00"},{"start_at":"2026-12-06T16:30:00","end_at":"2026-12-06T17:00:00"},{"start_at":"2026-12-06T17:00:00","end_at":"2026-12-06T17:30:00"},{"start_at":"2026-12-06T17:30:00","end_at":"2026-12-06T18:00:00"}]}
+-> HTTP 200
+
+## RF03 – Consultar agendamentos
+$ curl http://127.0.0.1:8000/appointments
+[{"id":1,"client_name":"Ana Souza","client_contact":"ana@email.com","service_id":4,"start_at":"2026-12-06T14:00:00","end_at":"2026-12-06T15:00:00","status":"active","created_at":"2026-12-05T13:26:24.855728","canceled_at":null}]
+-> HTTP 200
+
+$ curl http://127.0.0.1:8000/appointments/1
+{"id":1,"client_name":"Ana Souza","client_contact":"ana@email.com","service_id":4,"start_at":"2026-12-06T14:00:00","end_at":"2026-12-06T15:00:00","status":"active","created_at":"2026-12-05T13:26:24.855728","canceled_at":null}
+-> HTTP 200
+
+## Persistência – servidor reiniciado; o agendamento continua no banco
+$ curl http://127.0.0.1:8000/appointments/1
+{"id":1,"client_name":"Ana Souza","client_contact":"ana@email.com","service_id":4,"start_at":"2026-12-06T14:00:00","end_at":"2026-12-06T15:00:00","status":"active","created_at":"2026-12-05T13:26:24.855728","canceled_at":null}
+-> HTTP 200
+
+## RF04 – Cancelar
+$ curl -X PATCH http://127.0.0.1:8000/appointments/1/cancel
+{"id":1,"client_name":"Ana Souza","client_contact":"ana@email.com","service_id":4,"start_at":"2026-12-06T14:00:00","end_at":"2026-12-06T15:00:00","status":"canceled","created_at":"2026-12-05T13:26:24.855728","canceled_at":"2026-12-05T13:26:28.242529"}
+-> HTTP 200
+
+## RN05 – Cancelar de novo
+$ curl -X PATCH http://127.0.0.1:8000/appointments/1/cancel
+{"code":"ALREADY_CANCELED","detail":"O agendamento 1 já está cancelado."}
+-> HTTP 409
+
+## RN06 – Horário liberado: Corte de cabelo amanhã às 14:30 agora é aceito
+$ curl -X POST http://127.0.0.1:8000/appointments -H Content-Type: application/json -d {"client_name":"Bruno Lima","client_contact":"(11) 97777-6666","service_id":1,"start_at":"2026-12-06T14:30:00"}
+{"id":2,"client_name":"Bruno Lima","client_contact":"(11) 97777-6666","service_id":1,"start_at":"2026-12-06T14:30:00","end_at":"2026-12-06T15:00:00","status":"active","created_at":"2026-12-05T13:26:28.378531","canceled_at":null}
+-> HTTP 201
+
