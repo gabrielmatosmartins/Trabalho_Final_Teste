@@ -1,0 +1,168 @@
+# Data/hora: 2026-12-05 13:39:55 -0300 | Python 3.11.5 | Windows 11 Pro (i5-1135G7)
+# Comando: python -m pytest tests/fault_injection -v -s -o log_cli=true --log-cli-level=ERROR
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\gabri\Trabalho_Final_Teste\.venv\Scripts\python.exe
+rootdir: C:\Users\gabri\Trabalho_Final_Teste
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+tests/fault_injection/test_fault_injection.py::test_fi01_falha_ao_gravar_agendamento_nao_confirma_nada[disk I/O error] 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em POST /appointments: (sqlite3.OperationalError) disk I/O error
+[SQL: INSERT INTO appointments (client_name, client_contact, service_id, start_at, end_at, status, created_at, canceled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] agendamentos no banco após a falha: []
+
+    [observado] nova tentativa sem a falha: 201
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi01_falha_ao_gravar_agendamento_nao_confirma_nada[database or disk is full] 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em POST /appointments: (sqlite3.OperationalError) database or disk is full
+[SQL: INSERT INTO appointments (client_name, client_contact, service_id, start_at, end_at, status, created_at, canceled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] agendamentos no banco após a falha: []
+
+    [observado] nova tentativa sem a falha: 201
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi01_falha_ao_gravar_agendamento_nao_confirma_nada[database is locked] 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em POST /appointments: (sqlite3.OperationalError) database is locked
+[SQL: INSERT INTO appointments (client_name, client_contact, service_id, start_at, end_at, status, created_at, canceled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] agendamentos no banco após a falha: []
+
+    [observado] nova tentativa sem a falha: 201
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi02_falha_na_consulta_retorna_503_sem_expor_detalhes[RF05-disponibilidade] 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em GET /appointments/availability: (sqlite3.OperationalError) unable to open database file
+[SQL: SELECT ... FROM appointments]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] banco inalterado: True
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi02_falha_na_consulta_retorna_503_sem_expor_detalhes[RF03-listar] 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em GET /appointments: (sqlite3.OperationalError) unable to open database file
+[SQL: SELECT ... FROM appointments]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] banco inalterado: True
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi02_falha_na_consulta_retorna_503_sem_expor_detalhes[RF03-detalhar] 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em GET /appointments/1: (sqlite3.OperationalError) unable to open database file
+[SQL: SELECT ... FROM appointments]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] banco inalterado: True
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi03_erro_inesperado_na_verificacao_de_conflito_nao_agenda_sem_validar 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:70 Erro inesperado em POST /appointments
+Traceback (most recent call last):
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 1946, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 1374, in handle
+    await effective_context.app(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 176, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 162, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 763, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\routing.py", line 384, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\.venv\Lib\site-packages\fastapi\telemetry\_api.py", line 251, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\app\api.py", line 36, in create_appointment
+    return business.create_appointment(db, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\app\business.py", line 99, in create_appointment
+    if repository.find_active_overlapping(db, start, end):  # RN04
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\gabri\Trabalho_Final_Teste\tests\fault_injection\test_fault_injection.py", line 152, in buggy_conflict_check
+    raise RuntimeError("bug simulado no cálculo de sobreposição")
+RuntimeError: bug simulado no cálculo de sobreposição
+
+    [observado] resposta HTTP: 500 {"code":"INTERNAL_ERROR","detail":"Erro interno inesperado. A operação não foi concluída."}
+
+    [observado] agendamentos no banco após a falha: []
+PASSED
+tests/fault_injection/test_fault_injection.py::test_fi04_falha_ao_cancelar_mantem_agendamento_ativo_e_horario_bloqueado 
+-------------------------------- live log call --------------------------------
+ERROR    agendafacil:main.py:60 Falha de banco em PATCH /appointments/1/cancel: (sqlite3.OperationalError) database is locked
+[SQL: UPDATE appointments SET status=?, canceled_at=? WHERE appointments.id = ?]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+    [observado] resposta HTTP: 503 {"code":"DATABASE_UNAVAILABLE","detail":"Serviço temporariamente indisponível. Tente novamente em instantes."}
+
+    [observado] agendamento no banco após a falha: [(1, 'Cliente Fault Injection', 4, datetime.datetime(2026, 12, 6, 15, 0), datetime.datetime(2026, 12, 6, 16, 0), 'active', None)]
+
+    [observado] nova tentativa sem a falha: 200 status=canceled
+PASSED
+
+============================== 8 passed in 0.66s ==============================
