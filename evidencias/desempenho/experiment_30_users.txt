@@ -1,0 +1,233 @@
+# Experimento com 30 usuários virtuais | início: 2026-12-05T13:29:16-03:00
+# Comando: k6 run -e VUS=30 --summary-export performance/results/experiment_30_users.json performance/k6_script.js
+# Máquina: Windows-10-10.0.26300-SP0 | 8 CPUs lógicas | Python 3.11.5
+# API: uvicorn app.main:app (1 processo(s), sem access log), banco SQLite recriado antes do experimento
+
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: performance/k6_script.js
+ web dashboard: http://127.0.0.1:5665
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 1m30s max duration (incl. graceful stop):
+              * carga_constante: 30 looping VUs for 1m0s (gracefulStop: 30s)
+
+
+running (0m01.0s), 30/30 VUs, 393 complete and 0 interrupted iterations
+carga_constante   [   2% ] 30 VUs  0m01.0s/1m0s
+
+running (0m02.0s), 30/30 VUs, 745 complete and 0 interrupted iterations
+carga_constante   [   3% ] 30 VUs  0m02.0s/1m0s
+
+running (0m03.0s), 30/30 VUs, 1060 complete and 0 interrupted iterations
+carga_constante   [   5% ] 30 VUs  0m03.0s/1m0s
+
+running (0m04.0s), 30/30 VUs, 1441 complete and 0 interrupted iterations
+carga_constante   [   7% ] 30 VUs  0m04.0s/1m0s
+
+running (0m05.0s), 30/30 VUs, 1715 complete and 0 interrupted iterations
+carga_constante   [   8% ] 30 VUs  0m05.0s/1m0s
+
+running (0m06.0s), 30/30 VUs, 2003 complete and 0 interrupted iterations
+carga_constante   [  10% ] 30 VUs  0m06.0s/1m0s
+
+running (0m07.0s), 30/30 VUs, 2269 complete and 0 interrupted iterations
+carga_constante   [  12% ] 30 VUs  0m07.0s/1m0s
+
+running (0m08.0s), 30/30 VUs, 2645 complete and 0 interrupted iterations
+carga_constante   [  13% ] 30 VUs  0m08.0s/1m0s
+
+running (0m09.0s), 30/30 VUs, 3011 complete and 0 interrupted iterations
+carga_constante   [  15% ] 30 VUs  0m09.0s/1m0s
+
+running (0m10.0s), 30/30 VUs, 3424 complete and 0 interrupted iterations
+carga_constante   [  17% ] 30 VUs  0m10.0s/1m0s
+
+running (0m11.0s), 30/30 VUs, 3820 complete and 0 interrupted iterations
+carga_constante   [  18% ] 30 VUs  0m11.0s/1m0s
+
+running (0m12.0s), 30/30 VUs, 4093 complete and 0 interrupted iterations
+carga_constante   [  20% ] 30 VUs  0m12.0s/1m0s
+
+running (0m13.0s), 30/30 VUs, 4457 complete and 0 interrupted iterations
+carga_constante   [  22% ] 30 VUs  0m13.0s/1m0s
+
+running (0m14.0s), 30/30 VUs, 4763 complete and 0 interrupted iterations
+carga_constante   [  23% ] 30 VUs  0m14.0s/1m0s
+
+running (0m15.0s), 30/30 VUs, 5050 complete and 0 interrupted iterations
+carga_constante   [  25% ] 30 VUs  0m15.0s/1m0s
+
+running (0m16.0s), 30/30 VUs, 5410 complete and 0 interrupted iterations
+carga_constante   [  27% ] 30 VUs  0m16.0s/1m0s
+
+running (0m17.0s), 30/30 VUs, 5719 complete and 0 interrupted iterations
+carga_constante   [  28% ] 30 VUs  0m17.0s/1m0s
+
+running (0m18.0s), 30/30 VUs, 6047 complete and 0 interrupted iterations
+carga_constante   [  30% ] 30 VUs  0m18.0s/1m0s
+
+running (0m19.0s), 30/30 VUs, 6380 complete and 0 interrupted iterations
+carga_constante   [  32% ] 30 VUs  0m19.0s/1m0s
+
+running (0m20.0s), 30/30 VUs, 6642 complete and 0 interrupted iterations
+carga_constante   [  33% ] 30 VUs  0m20.0s/1m0s
+
+running (0m21.0s), 30/30 VUs, 7010 complete and 0 interrupted iterations
+carga_constante   [  35% ] 30 VUs  0m21.0s/1m0s
+
+running (0m22.0s), 30/30 VUs, 7356 complete and 0 interrupted iterations
+carga_constante   [  37% ] 30 VUs  0m22.0s/1m0s
+
+running (0m23.0s), 30/30 VUs, 7678 complete and 0 interrupted iterations
+carga_constante   [  38% ] 30 VUs  0m23.0s/1m0s
+
+running (0m24.0s), 30/30 VUs, 8002 complete and 0 interrupted iterations
+carga_constante   [  40% ] 30 VUs  0m24.0s/1m0s
+
+running (0m25.0s), 30/30 VUs, 8303 complete and 0 interrupted iterations
+carga_constante   [  42% ] 30 VUs  0m25.0s/1m0s
+
+running (0m26.0s), 30/30 VUs, 8602 complete and 0 interrupted iterations
+carga_constante   [  43% ] 30 VUs  0m26.0s/1m0s
+
+running (0m27.0s), 30/30 VUs, 8849 complete and 0 interrupted iterations
+carga_constante   [  45% ] 30 VUs  0m27.0s/1m0s
+
+running (0m28.0s), 30/30 VUs, 9110 complete and 0 interrupted iterations
+carga_constante   [  47% ] 30 VUs  0m28.0s/1m0s
+
+running (0m29.0s), 30/30 VUs, 9396 complete and 0 interrupted iterations
+carga_constante   [  48% ] 30 VUs  0m29.0s/1m0s
+
+running (0m30.0s), 30/30 VUs, 9691 complete and 0 interrupted iterations
+carga_constante   [  50% ] 30 VUs  0m30.0s/1m0s
+
+running (0m31.0s), 30/30 VUs, 9970 complete and 0 interrupted iterations
+carga_constante   [  52% ] 30 VUs  0m31.0s/1m0s
+
+running (0m32.0s), 30/30 VUs, 10268 complete and 0 interrupted iterations
+carga_constante   [  53% ] 30 VUs  0m32.0s/1m0s
+
+running (0m33.0s), 30/30 VUs, 10512 complete and 0 interrupted iterations
+carga_constante   [  55% ] 30 VUs  0m33.0s/1m0s
+
+running (0m34.0s), 30/30 VUs, 10813 complete and 0 interrupted iterations
+carga_constante   [  57% ] 30 VUs  0m34.0s/1m0s
+
+running (0m35.0s), 30/30 VUs, 11132 complete and 0 interrupted iterations
+carga_constante   [  58% ] 30 VUs  0m35.0s/1m0s
+
+running (0m36.0s), 30/30 VUs, 11402 complete and 0 interrupted iterations
+carga_constante   [  60% ] 30 VUs  0m36.0s/1m0s
+
+running (0m37.0s), 30/30 VUs, 11732 complete and 0 interrupted iterations
+carga_constante   [  62% ] 30 VUs  0m37.0s/1m0s
+
+running (0m38.0s), 30/30 VUs, 12037 complete and 0 interrupted iterations
+carga_constante   [  63% ] 30 VUs  0m38.0s/1m0s
+
+running (0m39.0s), 30/30 VUs, 12307 complete and 0 interrupted iterations
+carga_constante   [  65% ] 30 VUs  0m39.0s/1m0s
+
+running (0m40.0s), 30/30 VUs, 12631 complete and 0 interrupted iterations
+carga_constante   [  67% ] 30 VUs  0m40.0s/1m0s
+
+running (0m41.0s), 30/30 VUs, 12935 complete and 0 interrupted iterations
+carga_constante   [  68% ] 30 VUs  0m41.0s/1m0s
+
+running (0m42.0s), 30/30 VUs, 13177 complete and 0 interrupted iterations
+carga_constante   [  70% ] 30 VUs  0m42.0s/1m0s
+
+running (0m43.0s), 30/30 VUs, 13437 complete and 0 interrupted iterations
+carga_constante   [  72% ] 30 VUs  0m43.0s/1m0s
+
+running (0m44.0s), 30/30 VUs, 13678 complete and 0 interrupted iterations
+carga_constante   [  73% ] 30 VUs  0m44.0s/1m0s
+
+running (0m45.0s), 30/30 VUs, 14002 complete and 0 interrupted iterations
+carga_constante   [  75% ] 30 VUs  0m45.0s/1m0s
+
+running (0m46.0s), 30/30 VUs, 14300 complete and 0 interrupted iterations
+carga_constante   [  77% ] 30 VUs  0m46.0s/1m0s
+
+running (0m47.0s), 30/30 VUs, 14614 complete and 0 interrupted iterations
+carga_constante   [  78% ] 30 VUs  0m47.0s/1m0s
+
+running (0m48.0s), 30/30 VUs, 14880 complete and 0 interrupted iterations
+carga_constante   [  80% ] 30 VUs  0m48.0s/1m0s
+
+running (0m49.0s), 30/30 VUs, 15165 complete and 0 interrupted iterations
+carga_constante   [  82% ] 30 VUs  0m49.0s/1m0s
+
+running (0m50.0s), 30/30 VUs, 15423 complete and 0 interrupted iterations
+carga_constante   [  83% ] 30 VUs  0m50.0s/1m0s
+
+running (0m51.0s), 30/30 VUs, 15738 complete and 0 interrupted iterations
+carga_constante   [  85% ] 30 VUs  0m51.0s/1m0s
+
+running (0m52.0s), 30/30 VUs, 16108 complete and 0 interrupted iterations
+carga_constante   [  87% ] 30 VUs  0m52.0s/1m0s
+
+running (0m53.0s), 30/30 VUs, 16308 complete and 0 interrupted iterations
+carga_constante   [  88% ] 30 VUs  0m53.0s/1m0s
+
+running (0m54.0s), 30/30 VUs, 16580 complete and 0 interrupted iterations
+carga_constante   [  90% ] 30 VUs  0m54.0s/1m0s
+
+running (0m55.0s), 30/30 VUs, 16864 complete and 0 interrupted iterations
+carga_constante   [  92% ] 30 VUs  0m55.0s/1m0s
+
+running (0m56.0s), 30/30 VUs, 17108 complete and 0 interrupted iterations
+carga_constante   [  93% ] 30 VUs  0m56.0s/1m0s
+
+running (0m57.0s), 30/30 VUs, 17370 complete and 0 interrupted iterations
+carga_constante   [  95% ] 30 VUs  0m57.0s/1m0s
+
+running (0m58.0s), 30/30 VUs, 17673 complete and 0 interrupted iterations
+carga_constante   [  97% ] 30 VUs  0m58.0s/1m0s
+
+running (0m59.0s), 30/30 VUs, 17953 complete and 0 interrupted iterations
+carga_constante   [  98% ] 30 VUs  0m59.0s/1m0s
+
+running (1m00.0s), 30/30 VUs, 18360 complete and 0 interrupted iterations
+carga_constante   [ 100% ] 30 VUs  1m00.0s/1m0s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 36780   612.613632/s
+    checks_succeeded...: 100.00% 36780 out of 36780
+    checks_failed......: 0.00%   0 out of 36780
+
+    ✓ status é 200
+    ✓ retorna os 5 serviços
+
+    HTTP
+    http_req_duration..............: avg=97.69ms min=35.57ms med=91.05ms max=314.91ms p(90)=138.69ms p(95)=154.56ms p(99)=185.28ms
+      { expected_response:true }...: avg=97.69ms min=35.57ms med=91.05ms max=314.91ms p(90)=138.69ms p(95)=154.56ms p(99)=185.28ms
+    http_req_failed................: 0.00%  0 out of 18390
+    http_reqs......................: 18390  306.306816/s
+
+    EXECUTION
+    iteration_duration.............: avg=97.89ms min=35.57ms med=91.26ms max=314.91ms p(90)=138.89ms p(95)=154.82ms p(99)=185.49ms
+    iterations.....................: 18390  306.306816/s
+    vus............................: 30     min=30         max=30
+    vus_max........................: 30     min=30         max=30
+
+    NETWORK
+    data_received..................: 14 MB  226 kB/s
+    data_sent......................: 1.4 MB 24 kB/s
+
+
+
+
+running (1m00.0s), 00/30 VUs, 18390 complete and 0 interrupted iterations
+carga_constante ✓ [ 100% ] 30 VUs  1m0s
