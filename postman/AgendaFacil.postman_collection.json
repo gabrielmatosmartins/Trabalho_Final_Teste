@@ -1,0 +1,608 @@
+{
+  "info": {
+    "name": "AgendaFácil API",
+    "description": "Demonstração da API AgendaFácil (RF01–RF05, RN01–RN08). Suba a API com `uvicorn app.main:app` e execute a coleção inteira no Runner, na ordem.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 RF01 - Listar serviços",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Data futura aleatória (2030-2035) para a coleção poder ser executada várias vezes sem conflito.",
+              "const d = new Date(Date.UTC(2030, 0, 1) + Math.floor(Math.random() * 6 * 365) * 86400000);",
+              "pm.collectionVariables.set(\"date\", d.toISOString().slice(0, 10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const services = pm.response.json();",
+              "pm.test(\"Retorna os 5 serviços iniciais\", () => pm.expect(services.length).to.be.at.least(5));",
+              "pm.test(\"Cada serviço tem nome, descrição, preço e duração\", () => {",
+              "    services.forEach(s => pm.expect(s).to.include.all.keys(\"id\", \"name\", \"description\", \"price\", \"duration_minutes\"));",
+              "});",
+              "const massagem = services.find(s => s.name === \"Massagem relaxante\");",
+              "pm.collectionVariables.set(\"serviceId\", massagem.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/services",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "services"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 RF05 - Disponibilidade (14:00 livre)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const slots = pm.response.json().available_slots.map(s => s.start_at);",
+              "pm.test(\"Horário das 14:00 está livre\", () => pm.expect(slots.some(s => s.startsWith(pm.collectionVariables.get(\"date\") + \"T14:00\"))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/availability?service_id={{serviceId}}&date={{date}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "availability"
+          ],
+          "query": [
+            {
+              "key": "service_id",
+              "value": "{{serviceId}}"
+            },
+            {
+              "key": "date",
+              "value": "{{date}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 RF02 - Criar agendamento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "const a = pm.response.json();",
+              "pm.test(\"Agendamento ativo\", () => pm.expect(a.status).to.eql(\"active\"));",
+              "pm.test(\"Fim calculado pela duração (60 min)\", () => pm.expect(a.end_at).to.include(\"T15:00\"));",
+              "pm.collectionVariables.set(\"appointmentId\", a.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"Ana Souza\",\n  \"client_contact\": \"ana@email.com\",\n  \"service_id\": \"{{serviceId}}\",\n  \"start_at\": \"{{date}}T14:00:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 RN04 - Mesmo horário (conflito)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Código SLOT_UNAVAILABLE\", () => pm.expect(pm.response.json().code).to.eql(\"SLOT_UNAVAILABLE\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"Bruno Lima\",\n  \"client_contact\": \"bruno@email.com\",\n  \"service_id\": \"{{serviceId}}\",\n  \"start_at\": \"{{date}}T14:00:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 RN04 - Intervalo sobreposto (14:30)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Código SLOT_UNAVAILABLE\", () => pm.expect(pm.response.json().code).to.eql(\"SLOT_UNAVAILABLE\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"Carla Dias\",\n  \"client_contact\": \"carla@email.com\",\n  \"service_id\": \"{{serviceId}}\",\n  \"start_at\": \"{{date}}T14:30:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 RN01 - Cliente sem nome",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Código VALIDATION_ERROR\", () => pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"\",\n  \"client_contact\": \"ana@email.com\",\n  \"service_id\": \"{{serviceId}}\",\n  \"start_at\": \"{{date}}T09:00:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 RN02 - Serviço inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Código SERVICE_NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"SERVICE_NOT_FOUND\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"Ana Souza\",\n  \"client_contact\": \"ana@email.com\",\n  \"service_id\": 9999,\n  \"start_at\": \"{{date}}T09:00:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 RN03 - Data no passado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Código PAST_DATE\", () => pm.expect(pm.response.json().code).to.eql(\"PAST_DATE\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"Ana Souza\",\n  \"client_contact\": \"ana@email.com\",\n  \"service_id\": \"{{serviceId}}\",\n  \"start_at\": \"2020-01-15T10:00:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 RN08 - Fora do expediente (17:30 + 60 min)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Código OUTSIDE_BUSINESS_HOURS\", () => pm.expect(pm.response.json().code).to.eql(\"OUTSIDE_BUSINESS_HOURS\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"client_name\": \"Ana Souza\",\n  \"client_contact\": \"ana@email.com\",\n  \"service_id\": \"{{serviceId}}\",\n  \"start_at\": \"{{date}}T17:30:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 RF03 - Listar agendamentos ativos do dia",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const ids = pm.response.json().map(a => a.id);",
+              "pm.test(\"Contém o agendamento criado\", () => pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"appointmentId\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments?status=active&date={{date}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "active"
+            },
+            {
+              "key": "date",
+              "value": "{{date}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 RF03 - Consultar agendamento por id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"É o agendamento criado\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"appointmentId\"))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{appointmentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{appointmentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 RF04 - Cancelar agendamento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const a = pm.response.json();",
+              "pm.test(\"Status canceled\", () => pm.expect(a.status).to.eql(\"canceled\"));",
+              "pm.test(\"canceled_at preenchido\", () => pm.expect(a.canceled_at).to.not.be.null);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{appointmentId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{appointmentId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 RN05 - Cancelar de novo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Código ALREADY_CANCELED\", () => pm.expect(pm.response.json().code).to.eql(\"ALREADY_CANCELED\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{appointmentId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{appointmentId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 RN06 - Horário liberado após cancelamento",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const slots = pm.response.json().available_slots.map(s => s.start_at);",
+              "pm.test(\"14:00 voltou a ficar livre\", () => pm.expect(slots.some(s => s.startsWith(pm.collectionVariables.get(\"date\") + \"T14:00\"))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/availability?service_id={{serviceId}}&date={{date}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "availability"
+          ],
+          "query": [
+            {
+              "key": "service_id",
+              "value": "{{serviceId}}"
+            },
+            {
+              "key": "date",
+              "value": "{{date}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Agendamento inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Código APPOINTMENT_NOT_FOUND\", () => pm.expect(pm.response.json().code).to.eql(\"APPOINTMENT_NOT_FOUND\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "999999"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "date",
+      "value": "2030-01-15"
+    },
+    {
+      "key": "serviceId",
+      "value": "4"
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    }
+  ]
+}
