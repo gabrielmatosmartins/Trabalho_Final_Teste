@@ -1,0 +1,49 @@
+COMANDOS DA APRESENTAÇÃO - AgendaFácil
+(abrir cada terminal na pasta E:\Trabalho_Final_Teste)
+
+------------------------------------------------------------
+APP  (slide 2)
+------------------------------------------------------------
+.\.venv\Scripts\python.exe -m uvicorn app.main:app
+
+Depois abrir no navegador: http://127.0.0.1:8000/docs
+Para parar: Ctrl+C
+
+------------------------------------------------------------
+BDD  (slide 5)
+------------------------------------------------------------
+.\.venv\Scripts\python.exe -m behave
+
+Esperado: 3 features, 11 cenários, 60 passos, todos passando.
+Código: tests\bdd\features\agendamento.feature e tests\bdd\steps\agendafacil_steps.py
+
+------------------------------------------------------------
+Fault Injection  (slide 6)
+------------------------------------------------------------
+.\.venv\Scripts\python.exe -m pytest tests/fault_injection -v -s -o log_cli=true --log-cli-level=ERROR
+
+Esperado: 8 passed, com as linhas [observado] e o log de erro sem nome/telefone do cliente.
+Código: tests\fault_injection\test_fault_injection.py
+
+------------------------------------------------------------
+ANTES DOS TESTES DE CARGA: parar a API do terminal APP (Ctrl+C)
+O script de carga sobe a própria API na porta 8000.
+Rodar um experimento por vez (cada um leva 1 min 30 s).
+------------------------------------------------------------
+
+Teste de carga A  (slide 8) - 10 usuários
+.\.venv\Scripts\python.exe performance/run_experiment.py 10
+
+Teste de carga B  (slide 9) - 30 usuários
+.\.venv\Scripts\python.exe performance/run_experiment.py 30
+
+Teste de carga C  (slide 10) - 30 usuários, API com 4 processos
+.\.venv\Scripts\python.exe performance/run_experiment.py 30 4
+
+Relatório HTML do k6 (gráfico com subida, minuto estável e descida):
+performance\results\experiment_10_users.html
+performance\results\experiment_30_users.html
+performance\results\experiment_30_users_4_workers.html
+
+Observação: rodar ao vivo sobrescreve evidencias\desempenho e performance\results.
+O resultado oficial fica em evidencias\desempenho_final.

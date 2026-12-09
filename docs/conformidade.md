@@ -47,13 +47,13 @@ um item como **Atendido** quando há um arquivo ou uma execução registrada que
 | Exigência do professor | Evidência no projeto | Situação |
 |---|---|---|
 | Pelo menos 1 endpoint efetivamente implementado | `GET /services` (justificativa em [`desempenho.md`](desempenho.md)) | Atendido |
-| Experimento A: 10 usuários, 1 minuto | `evidencias/desempenho/experiment_10_users.txt` (`vus=10`, `1m0s`), `performance/results/experiment_10_users.json` | Atendido |
-| Experimento B: 30 usuários, 1 minuto | `evidencias/desempenho/experiment_30_users.txt` (`vus=30`, `1m0s`), `performance/results/experiment_30_users.json` | Atendido |
+| Experimento A: 10 usuários, 1 minuto | `evidencias/desempenho_final/experiment_10_users.txt` (`max=10` VUs, steady stage de 1 min entre ramp-up e ramp-down de 15 s) | Atendido |
+| Experimento B: 30 usuários, 1 minuto | `evidencias/desempenho_final/experiment_30_users.txt` (`max=30` VUs, steady stage de 1 min entre ramp-up e ramp-down de 15 s) | Atendido |
 | Mesmo endpoint e condições equivalentes | Mesmo script; protocolo automatizado em `performance/run_experiment.py` (banco recriado, mesma API, mesma máquina) | Atendido |
-| Métricas: tempo médio, p95, RPS, taxa de erros | Tabela gerada por `performance/compare.py` a partir dos JSONs | Atendido |
+| Métricas: tempo médio, p95, RPS, taxa de erros | Tabela gerada por `performance/compare.py` a partir dos JSONs ([`evidencias/desempenho_final/tabela_comparativa.txt`](../evidencias/desempenho_final/tabela_comparativa.txt)) | Atendido |
 | Análise: resultados, comparação, aumentos, limitações, melhorias | [`desempenho.md`](desempenho.md), seções 1–5, "Limitações" e "Melhorias" | Atendido |
 | Entregável 1: scripts | `performance/k6_script.js`, `run_experiment.py`, `compare.py` | Atendido |
-| Entregáveis 2 e 3: evidências e métricas | `evidencias/desempenho/`, `performance/results/` (JSON + HTML) | Atendido |
+| Entregáveis 2 e 3: evidências e métricas | `evidencias/desempenho_final/` (saída e relatório HTML do k6 e tabela comparativa da rodada oficial); novas execuções gravam em `evidencias/desempenho/` e `performance/results/`, sem alterar a pasta final | Atendido |
 | Entregáveis 4 e 5: comparação, análise e melhorias | [`desempenho.md`](desempenho.md) (+ experimento complementar C validando o gargalo) | Atendido |
 
 ## Entregáveis finais
@@ -65,7 +65,7 @@ um item como **Atendido** quando há um arquivo ou uma execução registrada que
 | Regras de negócio consideradas | [`regras_de_negocio.md`](regras_de_negocio.md) | Atendido |
 | Cenários e códigos dos testes BDD | `tests/bdd/` | Atendido |
 | Testes automatizados de Fault Injection | `tests/fault_injection/` | Atendido |
-| Scripts e resultados de desempenho | `performance/` | Atendido |
+| Scripts e resultados de desempenho | `performance/` (scripts); resultados oficiais em `evidencias/desempenho_final/` | Atendido |
 | Evidências de execução dos testes | `evidencias/` (BDD, Fault Injection, todos os testes, desempenho, API real) | Atendido |
 | Instruções de instalação, configuração e execução | [`README.md`](../README.md) (comandos verificados no PowerShell e em um ambiente virtual novo) | Atendido |
 | Repositório organizado e reproduzível | Estrutura descrita no README; matriz em [`rastreabilidade.md`](rastreabilidade.md) | Atendido |
@@ -78,8 +78,8 @@ um item como **Atendido** quando há um arquivo ou uma execução registrada que
 1. **RN04 com vários processos:** o lock vale para um processo. Isso está documentado como
    limitação, com o caminho de evolução. A execução documentada (1 processo) é segura, e há um
    teste de concorrência que comprova isso.
-2. **Variabilidade do desempenho:** houve ~14% de diferença na vazão de A entre a rodada
-   preliminar e a oficial. Isso está declarado com transparência em
+2. **Variabilidade do desempenho:** os experimentos foram refeitos em 08/12/2026 (21:31 a 21:36), com ramp-up e
+   ramp-down e em outra máquina, e os valores absolutos mudaram. Isso está declarado com transparência em
    [`desempenho.md`](desempenho.md#5-variabilidade-da-medição-transparência). A conclusão não muda.
 3. **Um único endpoint no teste de carga:** atende ao mínimo do enunciado. Escrita sob carga
    ficou registrada como próximo experimento.

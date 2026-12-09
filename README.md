@@ -10,13 +10,13 @@ aplicar três técnicas de teste:
 
 ## Resumo dos resultados
 
-| Item | Resultado (última execução registrada em `evidencias/`) |
+| Item | Resultado (última execução registrada em `evidencias/`; desempenho: rodada oficial em `evidencias/desempenho_final/`) |
 |---|---|
 | Testes Pytest (unitários + integração + fault injection) | **62 aprovados**, 0 falhas |
 | BDD (Behave) | **11 cenários / 60 passos aprovados**, 0 falhas |
 | Fault Injection | **4 cenários (8 execuções) aprovados**: respostas 503/500 controladas, nenhum dado inconsistente |
-| Desempenho A — 10 VUs, 1 min | média **30,41 ms**, p95 **53,17 ms**, **326,41 req/s**, erros **0%** |
-| Desempenho B — 30 VUs, 1 min | média **97,69 ms**, p95 **154,57 ms**, **306,31 req/s**, erros **0%** |
+| Desempenho A — 10 VUs (steady stage de 1 min) | média **16,21 ms**, p95 **22,82 ms**, **613,03 req/s**, erros **0%** |
+| Desempenho B — 30 VUs (steady stage de 1 min) | média **48,10 ms**, p95 **76,20 ms**, **622,45 req/s**, erros **0%** |
 
 ## Objetivo do sistema
 
@@ -162,15 +162,19 @@ Todos os comandos rodam na raiz do projeto, com o ambiente virtual ativo.
 ## Executar os experimentos de desempenho
 
 O script `run_experiment.py` aplica o mesmo protocolo em todos os experimentos: recria o banco,
-sobe a API (1 processo, sem access log), roda o k6 por 1 minuto, salva os resultados e encerra a
-API. **A porta 8000 precisa estar livre**: pare a API se ela estiver rodando.
+sobe a API (1 processo por padrão, ou o número de processos dado no 2º argumento, como no experimento C; sem access log), roda o k6 (15 s de ramp-up, 1 minuto de steady stage e
+15 s de ramp-down), salva os resultados e encerra a API. As métricas comparadas são as do
+steady stage. **A porta 8000 precisa estar livre**: pare a API se ela estiver rodando.
 
 ```powershell
-python performance/run_experiment.py 10     # Experimento A — 10 usuários, 1 minuto
-python performance/run_experiment.py 30     # Experimento B — 30 usuários, 1 minuto
+python performance/run_experiment.py 10     # Experimento A — 10 usuários
+python performance/run_experiment.py 30     # Experimento B — 30 usuários
 python performance/compare.py               # tabela comparativa a partir dos JSONs
 python performance/run_experiment.py 30 4   # (complementar) 30 usuários com a API em 4 processos
 ```
+
+Uma nova execução grava a saída em `evidencias/desempenho/` e os JSON/HTML em `performance/results/`;
+a pasta `evidencias/desempenho_final/` (resultados oficiais) não é alterada por novas execuções.
 
 Para rodar o k6 manualmente contra uma API já em execução:
 `k6 run -e VUS=10 performance/k6_script.js`.
@@ -182,9 +186,9 @@ Para rodar o k6 manualmente contra uma API já em execução:
 | `evidencias/testes/pytest_todos_os_testes.txt`, `junit_pytest.xml` | Execução dos 62 testes Pytest |
 | `evidencias/bdd/behave_execucao.txt`, `evidencias/bdd/junit/` | Execução dos cenários BDD |
 | `evidencias/fault_injection/pytest_fault_injection.txt` | Respostas observadas, estado do banco e logs do servidor em cada falha |
-| `evidencias/desempenho/experiment_*_users.txt` | Saída do k6 (data, comando, máquina) |
-| `evidencias/desempenho/tabela_comparativa.txt` | Tabela comparativa gerada dos JSONs |
-| `performance/results/*.json` / `*.html` | Métricas exportadas pelo k6 / relatório gráfico (abrir no navegador) |
+| `evidencias/desempenho_final/experiment_*_users*.txt` | Saída do k6 da rodada oficial (data, comando, máquina) — 08/12/2026, 21:31 a 21:36 |
+| `evidencias/desempenho_final/tabela_comparativa.txt` | Tabela comparativa da rodada oficial, gerada pelo `compare.py` a partir dos JSONs do k6 |
+| `evidencias/desempenho_final/*.html` | Relatório gráfico do k6 da rodada oficial, com ramp-up, steady stage e ramp-down (abrir no navegador) |
 | `evidencias/api/demonstracao_api_real.txt` | Todos os endpoints chamados com curl em um servidor real, incluindo persistência após reinício |
 
 ## Documentação

@@ -1,18 +1,18 @@
-# Data/hora: 2026-12-05 13:32:13 -0300
+# Data/hora: 2026-12-08 21:38:11 -0300
 # Comando: python performance/compare.py
 
 Tabela 1 — Experimentos obrigatórios (variação = B em relação a A)
 
 | Métrica | A — 10 VUs | B — 30 VUs | Variação |
 |---|---:|---:|---:|
-| Tempo médio de resposta (ms) | 30.41 | 97.69 | +221.2% |
-| Mediana (ms) | 27.12 | 91.06 | +235.8% |
-| p90 (ms) | 46.43 | 138.69 | +198.7% |
-| p95 (ms) | 53.17 | 154.57 | +190.7% |
-| p99 (ms) | 66.42 | 185.28 | +179.0% |
-| Máximo (ms) | 125.35 | 314.92 | +151.2% |
-| Requisições por segundo (RPS) | 326.41 | 306.31 | -6.2% |
-| Total de requisições | 19,590 | 18,390 | -6.1% |
+| Tempo médio de resposta (ms) | 16.21 | 48.10 | +196.7% |
+| Mediana (ms) | 15.69 | 44.15 | +181.3% |
+| p90 (ms) | 20.73 | 66.38 | +220.2% |
+| p95 (ms) | 22.82 | 76.20 | +233.9% |
+| p99 (ms) | 27.95 | 102.50 | +266.7% |
+| Máximo (ms) | 47.34 | 228.00 | +381.6% |
+| Requisições por segundo (RPS) | 613.03 | 622.45 | +1.5% |
+| Total de requisições | 36,782 | 37,347 | +1.5% |
 | Taxa de erros (%) | 0.00 | 0.00 | — |
 | Checks aprovados (%) | 100.00 | 100.00 | +0.0% |
 
@@ -20,13 +20,13 @@ Tabela 2 — Experimento complementar (variação = C em relação a B)
 
 | Métrica | B — 30 VUs | C — 30 VUs, 4 workers | Variação |
 |---|---:|---:|---:|
-| Tempo médio de resposta (ms) | 97.69 | 37.11 | -62.0% |
-| Mediana (ms) | 91.06 | 14.29 | -84.3% |
-| p90 (ms) | 138.69 | 106.68 | -23.1% |
-| p95 (ms) | 154.57 | 123.09 | -20.4% |
-| p99 (ms) | 185.28 | 173.63 | -6.3% |
-| Máximo (ms) | 314.92 | 430.37 | +36.7% |
-| Requisições por segundo (RPS) | 306.31 | 798.17 | +160.6% |
-| Total de requisições | 18,390 | 47,924 | +160.6% |
+| Tempo médio de resposta (ms) | 48.10 | 22.95 | -52.3% |
+| Mediana (ms) | 44.15 | 22.02 | -50.1% |
+| p90 (ms) | 66.38 | 29.94 | -54.9% |
+| p95 (ms) | 76.20 | 32.85 | -56.9% |
+| p99 (ms) | 102.50 | 42.59 | -58.4% |
+| Máximo (ms) | 228.00 | 276.88 | +21.4% |
+| Requisições por segundo (RPS) | 622.45 | 1,293.15 | +107.8% |
+| Total de requisições | 37,347 | 77,589 | +107.8% |
 | Taxa de erros (%) | 0.00 | 0.00 | — |
 | Checks aprovados (%) | 100.00 | 100.00 | +0.0% |

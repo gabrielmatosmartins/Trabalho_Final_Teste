@@ -1,5 +1,7 @@
 """Gera as tabelas comparativas a partir dos JSONs exportados pelo k6 (nenhum número é digitado à mão).
 
+Compara o steady stage de cada experimento (o minuto entre o ramp-up e o ramp-down).
+
 Uso: python performance/compare.py
   Tabela 1 (obrigatória): Experimento A (10 VUs) x Experimento B (30 VUs).
   Tabela 2 (complementar, se existir): B x C (30 VUs com a API em 4 processos).
@@ -11,9 +13,14 @@ from pathlib import Path
 RESULTS = Path(__file__).parent / "results"
 
 
+STEADY_S = 60  # duração do steady stage no k6_script.js
+
+
 def load(stem: str) -> dict:
+    """Métricas do steady stage (as requisições com a tag fase=steady)."""
     metrics = json.loads((RESULTS / f"{stem}.json").read_text(encoding="utf-8"))["metrics"]
-    duration = metrics["http_req_duration"]
+    duration = metrics["http_req_duration{fase:steady}"]
+    count = metrics["http_reqs{fase:steady}"]["count"]
     return {
         "Tempo médio de resposta (ms)": duration["avg"],
         "Mediana (ms)": duration["med"],
@@ -21,10 +28,11 @@ def load(stem: str) -> dict:
         "p95 (ms)": duration["p(95)"],
         "p99 (ms)": duration["p(99)"],
         "Máximo (ms)": duration["max"],
-        "Requisições por segundo (RPS)": metrics["http_reqs"]["rate"],
-        "Total de requisições": metrics["http_reqs"]["count"],
-        "Taxa de erros (%)": metrics["http_req_failed"]["value"] * 100,
-        "Checks aprovados (%)": metrics["checks"]["value"] * 100,
+        # o "rate" do k6 divide pelo tempo total do teste; aqui dividimos só pelo minuto do steady stage
+        "Requisições por segundo (RPS)": count / STEADY_S,
+        "Total de requisições": count,
+        "Taxa de erros (%)": metrics["http_req_failed{fase:steady}"]["value"] * 100,
+        "Checks aprovados (%)": metrics["checks{fase:steady}"]["value"] * 100,
     }
 
 

@@ -1,0 +1,32 @@
+# Data/hora: 2026-12-08 21:38:11 -0300
+# Comando: python performance/compare.py
+
+Tabela 1 — Experimentos obrigatórios (variação = B em relação a A)
+
+| Métrica | A — 10 VUs | B — 30 VUs | Variação |
+|---|---:|---:|---:|
+| Tempo médio de resposta (ms) | 16.21 | 48.10 | +196.7% |
+| Mediana (ms) | 15.69 | 44.15 | +181.3% |
+| p90 (ms) | 20.73 | 66.38 | +220.2% |
+| p95 (ms) | 22.82 | 76.20 | +233.9% |
+| p99 (ms) | 27.95 | 102.50 | +266.7% |
+| Máximo (ms) | 47.34 | 228.00 | +381.6% |
+| Requisições por segundo (RPS) | 613.03 | 622.45 | +1.5% |
+| Total de requisições | 36,782 | 37,347 | +1.5% |
+| Taxa de erros (%) | 0.00 | 0.00 | — |
+| Checks aprovados (%) | 100.00 | 100.00 | +0.0% |
+
+Tabela 2 — Experimento complementar (variação = C em relação a B)
+
+| Métrica | B — 30 VUs | C — 30 VUs, 4 workers | Variação |
+|---|---:|---:|---:|
+| Tempo médio de resposta (ms) | 48.10 | 22.95 | -52.3% |
+| Mediana (ms) | 44.15 | 22.02 | -50.1% |
+| p90 (ms) | 66.38 | 29.94 | -54.9% |
+| p95 (ms) | 76.20 | 32.85 | -56.9% |
+| p99 (ms) | 102.50 | 42.59 | -58.4% |
+| Máximo (ms) | 228.00 | 276.88 | +21.4% |
+| Requisições por segundo (RPS) | 622.45 | 1,293.15 | +107.8% |
+| Total de requisições | 37,347 | 77,589 | +107.8% |
+| Taxa de erros (%) | 0.00 | 0.00 | — |
+| Checks aprovados (%) | 100.00 | 100.00 | +0.0% |
