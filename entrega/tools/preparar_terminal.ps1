@@ -1,9 +1,9 @@
 ﻿# Prepara um terminal para a apresentação: ativa o ambiente virtual, mostra o comando da etapa
 # e deixa esse comando no histórico. Na hora de apresentar, basta apertar seta para cima e Enter.
-# Uso (na raiz do projeto): & .\entrega\preparar_terminal.ps1 app|bdd|fault|carga
+# Uso (na raiz do projeto): & .\entrega\tools\preparar_terminal.ps1 app|bdd|fault|carga
 param([Parameter(Mandatory)][ValidateSet('app', 'bdd', 'fault', 'carga')][string]$Etapa)
 
-$raiz = Split-Path -Parent $PSScriptRoot
+$raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)  # entrega\tools -> raiz do projeto
 Set-Location $raiz
 . (Join-Path $raiz '.venv\Scripts\Activate.ps1')
 

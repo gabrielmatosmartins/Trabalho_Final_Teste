@@ -42,7 +42,7 @@ def find_k6() -> str:
 
 
 def wait_until_ready(server: subprocess.Popen) -> None:
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 90  # com 4 processos e a máquina ocupada, a subida pode demorar
     while time.monotonic() < deadline:
         if server.poll() is not None:
             sys.exit("A API não iniciou (a porta 8000 já está em uso?).")
@@ -52,7 +52,7 @@ def wait_until_ready(server: subprocess.Popen) -> None:
                     return
         except OSError:
             time.sleep(0.5)
-    sys.exit("A API não respondeu em 30 s.")
+    sys.exit("A API não respondeu em 90 s.")
 
 
 def stop(server: subprocess.Popen) -> None:
@@ -69,12 +69,11 @@ class Progress:
     Só desenha quando a saída é um terminal; redirecionada para arquivo, fica em silêncio até o fim.
     """
 
-    WIDTH = 40
     PCT = re.compile(rb"\[\s*(\d+)%\s*\]")
 
     def __init__(self) -> None:
         self.live = sys.stdout.isatty()
-        self.pct, self.msg, self.drawn = 0, "", False
+        self.pct, self.msg, self.drawn, self.closed = 0, "", False, False
         self.lock = threading.Lock()
         if self.live and os.name == "nt":
             os.system("")  # liga as sequências ANSI no console do Windows
@@ -84,12 +83,17 @@ class Progress:
             self.msg = msg.strip()
             if pct is not None:
                 self.pct = max(self.pct, min(pct, 100))
-            if not self.live:
+            if not self.live or self.closed:
                 return
-            filled = self.WIDTH * self.pct // 100
-            bar = "█" * filled + "░" * (self.WIDTH - filled)
+            # as duas linhas nunca podem passar da largura do terminal: se uma quebrasse em duas,
+            # o "sobe uma linha" não voltaria para a barra e cada atualização desenharia uma barra nova
+            cols = shutil.get_terminal_size((80, 24)).columns
+            width = max(10, min(40, cols - 8))
+            filled = width * self.pct // 100
+            bar = "█" * filled + "░" * (width - filled)
+            msg = self.msg.replace("\t", " ")[: max(10, cols - 3)]
             up = "\x1b[1A" if self.drawn else ""  # volta para a linha da barra
-            sys.stdout.write(f"{up}\r\x1b[2K[{bar}] {self.pct:3d}%\n\x1b[2K  {self.msg[:100]}")
+            sys.stdout.write(f"{up}\r\x1b[2K[{bar}] {self.pct:3d}%\n\x1b[2K  {msg}")
             sys.stdout.flush()
             self.drawn = True
 
@@ -102,7 +106,9 @@ class Progress:
             self.log(f"k6: {line.decode(errors='replace').strip()}")
 
     def finish(self) -> None:
-        if self.live and self.drawn:
+        with self.lock:  # depois daqui, mensagens atrasadas (ex.: log da API encerrando) não redesenham a barra
+            done, self.closed = self.closed, True
+        if self.live and self.drawn and not done:
             sys.stdout.write("\n\n")
             sys.stdout.flush()
 
@@ -137,9 +143,15 @@ def main() -> None:
 
     server = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--no-access-log",
-         "--workers", str(workers)],
+         "--workers", str(workers),
+         # com vários processos, cada um tem só 5 s (padrão) para ficar pronto; com a máquina ocupada
+         # (ex.: gravando a tela) isso estoura e o Uvicorn derruba a API
+         "--timeout-worker-healthcheck", "60"],
         cwd=ROOT, env=os.environ | {"DATABASE_URL": f"sqlite:///{DB.as_posix()}"},
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        # no Windows, o Uvicorn encerra os processos com Ctrl+Break; num grupo próprio, esse sinal
+        # não chega ao terminal de quem rodou o script (o PowerShell entraria no modo de depuração)
+        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
     )
     drain(server.stdout, lambda line: progress.log(f"API: {line.decode(errors='replace')}"))
     progress.log(f"Subindo a API ({workers} processo(s))...")
@@ -159,6 +171,13 @@ def main() -> None:
         for t in readers:
             t.join()
         progress.log("k6 terminou; encerrando a API e salvando as evidências", 100)
+    except SystemExit:  # a API não subiu: fecha a barra antes de mostrar a mensagem de erro
+        progress.finish()
+        raise
+    except KeyboardInterrupt:
+        progress.finish()
+        print("Execução interrompida (Ctrl+C). Os arquivos .txt em evidencias/desempenho/ não foram alterados.")
+        sys.exit(130)
     finally:
         stop(server)
     progress.finish()
